@@ -16,11 +16,13 @@ Files follow `notebook_NL_title.ipynb`, where `N` is the chapter number and `L` 
 
 | Notebook | Title | Key skills | Chapter |
 |---|---|---|---|
-| [`1A`](notebook_1A_drift_detection.ipynb) | Drift Detection | Distribution shift monitoring, drift metrics, retraining triggers | Chapter 1: Clinical Validation and Evidence |
-| [`2A`](notebook_2A_data_poisoning.ipynb) | Data Poisoning and Robust Training | Poisoning attacks, robust training, defenses | Chapter 2: Security, Privacy, and Robustness |
+| [`1A`](notebook_1A_drift_detection.ipynb) | Drift Detection | Distribution shift monitoring, drift metrics, alert rules | Chapter 1: Clinical Validation and Evidence |
+| [`2A`](notebook_2A_data_poisoning.ipynb) | Data Poisoning and Robust Training | Poisoning attacks, harm to patient groups, limits of outlier removal | Chapter 2: Security, Privacy, and Robustness |
 | [`2B`](notebook_2B_byzantine_fl.ipynb) | Byzantine-Robust Federated Learning | Byzantine fault tolerance, robust aggregation | Chapter 2: Security, Privacy, and Robustness |
 | [`5A`](notebook_5A_alert_design.ipynb) | Alert Design and Threshold Optimization | Clinical alert design, alert fatigue, threshold tuning | Chapter 5: Deployment and Integration |
 | [`6A`](notebook_6A_success_metrics.ipynb) | Success Metrics and ROI Analysis | Healthcare AI success metrics, ROI and value analysis | Chapter 6: AI Maturity and Success Metrics |
+
+To run the notebooks on your own computer, install the packages in [`vol 1 notebooks/requirements.txt`](../vol%201%20notebooks/requirements.txt).
 
 ## Governance templates and checklists (added on release)
 

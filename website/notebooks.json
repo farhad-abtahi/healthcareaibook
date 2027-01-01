@@ -4,7 +4,7 @@
   "book_title": "Artificial Intelligence in Healthcare",
   "book_subtitle": "Hands-on companion notebooks for the three-volume textbook series",
   "book_url": "https://aiinhealthcarebook.com",
-  "authors": "Farhad Abtahi and Mehdi Astaraki",
+  "authors": "Farhad Abtahi and Mehdi Astaraki (Volume 1), Farhad Abtahi and Fernando Seoane (Volume 2)",
   "chapters": [
     {
       "id": "ch4",
@@ -196,7 +196,7 @@
       "title": "Calibration Analysis (CVD Risk)",
       "question": "If a model says 20% risk, do 20 in 100 such patients actually have the event?",
       "concepts": [
-        "Implement classical risk scores (Framingham) vs ML models",
+        "Compare a simple risk score (in the style of Framingham) with ML models",
         "Calculate calibration metrics (Brier score, calibration curves, ECE)",
         "Understand discrimination (AUROC) vs calibration trade-offs",
         "Apply recalibration methods (Platt scaling, isotonic regression)"
@@ -237,7 +237,7 @@
         "Calculate and interpret Dice coefficient (F1 score for segmentation)",
         "Calculate and interpret IoU (Intersection over Union / Jaccard Index)",
         "Understand Hausdorff distance for boundary errors",
-        "Calculate surface distances (95th percentile)"
+        "Calculate surface distances (mean and 95th percentile)"
       ],
       "lite": "full",
       "journey": null,
@@ -372,7 +372,7 @@
         "Calculate Dice coefficient and IoU for segmentation quality",
         "Visualize segmentation outputs and overlay on MRI"
       ],
-      "lite": "full",
+      "lite": "colab",
       "journey": "Elena",
       "llm_optional": false
     },
@@ -391,7 +391,7 @@
         "Visualize which image regions influence CNN decisions",
         "Detect spurious correlations and dataset biases"
       ],
-      "lite": "full",
+      "lite": "colab",
       "journey": null,
       "llm_optional": false
     },
@@ -483,8 +483,8 @@
       "concepts": [
         "Vital sign forecasting: Predicting future values of physiological signals (heart rate, blood pressure)",
         "Multi-step prediction: Forecasting multiple time steps ahead with horizon uncertainty",
-        "Uncertainty quantification: Confidence intervals and prediction intervals for clinical decision-making",
-        "Model comparison: Classical methods (ARIMA, Exponential Smoothing) vs deep learning (LSTM)"
+        "Uncertainty quantification: Prediction intervals, and what they do and do not tell you",
+        "Model comparison: Two classical methods, ARIMA and exponential smoothing"
       ],
       "lite": "full",
       "journey": null,
@@ -559,8 +559,8 @@
       "concepts": [
         "Understand BERT architecture and contextualized embeddings",
         "Compare traditional vs. BERT-based approaches for clinical text classification",
-        "Fine-tune ClinicalBERT for specialty classification tasks",
-        "Implement BERT using HuggingFace Transformers library"
+        "Explain why a very small dataset is not enough for any of these methods",
+        "Read example code for training ClinicalBERT (it does not run in the notebook)"
       ],
       "lite": "full",
       "journey": null,
@@ -598,7 +598,7 @@
         "Understand the RAG architecture and why it's essential for clinical applications",
         "Implement document chunking strategies for medical literature",
         "Build semantic search using embeddings and vector databases",
-        "Create a production-ready RAG pipeline for clinical guidelines"
+        "Create a simple RAG pipeline for guideline-like texts"
       ],
       "lite": "colab",
       "journey": null,
@@ -654,7 +654,7 @@
       "concepts": [
         "Implement a simulated LLM-based differential diagnosis system",
         "Build a knowledge retrieval system (RAG) using medical knowledge",
-        "Detect hallucinations in LLM outputs",
+        "Detect hallucinations in LLM outputs, including invented citations",
         "Understand failure modes of LLMs in clinical settings"
       ],
       "lite": "colab",
@@ -877,12 +877,12 @@
       "slug": "notebook_11_3_adversarial_robustness",
       "file": "vol 1 notebooks/chapter_11/notebook_11_3_adversarial_robustness.ipynb",
       "title": "Adversarial Robustness",
-      "question": "How easily can tiny, invisible changes fool a medical AI model, and how do you defend it?",
+      "question": "How can tiny changes fool a medical AI model, and how do you defend it?",
       "concepts": [
-        "Understand adversarial attack methods: FGSM, PGD, C&W",
+        "Understand adversarial attack methods: FGSM, PGD",
         "Implement adversarial example generation",
         "Evaluate model robustness to adversarial perturbations",
-        "Learn defense mechanisms: Adversarial Training, Defensive Distillation"
+        "Learn defense mechanisms: Adversarial Training, Randomized Smoothing"
       ],
       "lite": "colab",
       "journey": null,
@@ -900,7 +900,7 @@
       "concepts": [
         "Implement statistical tests for detecting distribution drift (KS test, PSI, chi-squared)",
         "Monitor model performance over time with appropriate metrics",
-        "Build interactive monitoring dashboards for deployed AI systems",
+        "Build monitoring dashboards for deployed AI systems",
         "Simulate distribution shifts and observe detection method responses"
       ],
       "lite": "full",
@@ -919,8 +919,8 @@
       "concepts": [
         "Implement common data poisoning attacks (label flipping, feature manipulation)",
         "Understand how poisoning affects model performance on targeted subgroups",
-        "Apply outlier detection methods to identify poisoned samples",
-        "Implement robust training techniques that mitigate poisoning attacks"
+        "Test whether outlier detection can find poisoned samples",
+        "Measure whether removing outliers repairs the damage, and whom it removes"
       ],
       "lite": "full",
       "journey": null,
@@ -939,7 +939,7 @@
         "Implement a basic federated learning simulation with multiple participants",
         "Simulate Byzantine attacks including random noise and targeted poisoning",
         "Compare aggregation methods: FedAvg, coordinate-wise median, trimmed mean, and Krum",
-        "Evaluate trade-offs between Byzantine tolerance and convergence speed"
+        "Measure how many bad sites each method tolerates, and what it costs in computing time"
       ],
       "lite": "full",
       "journey": null,

@@ -15,7 +15,6 @@ jobs:
     timeout-minutes: 120
 
     env:
-      MPLBACKEND: Agg        # headless matplotlib (no display on CI)
       TF_CPP_MIN_LOG_LEVEL: "3"  # suppress TF info/warning noise
 
     steps:
@@ -26,13 +25,14 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
+        # tensorflow<2.22: the weekly run failed after 2.22 came out (error _tf_api_names); remove this limit when a test run passes
         run: |
           pip install \
             pandas matplotlib seaborn scipy \
             scikit-learn scikit-image xgboost PyWavelets \
             statsmodels networkx \
             "shap<0.55" lime imbalanced-learn \
-            tensorflow opencv-python-headless transformers \
+            "tensorflow<2.22" opencv-python-headless transformers \
             Pillow jupyter nbconvert ipykernel
           # PyTorch (CPU build) + Opacus for 11.1 DP-SGD; sklearn-crfsuite for the 8.2 CRF
           pip install torch --index-url https://download.pytorch.org/whl/cpu

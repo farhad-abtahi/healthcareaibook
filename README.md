@@ -2,10 +2,10 @@
 
 ### Companion code and notebooks for the three-volume book series
 
-This repository holds the companion Jupyter notebooks, exercises, and governance templates for the **Artificial Intelligence in Healthcare** series, a graduate-level set of textbooks that moves from how clinical AI works, to how it reaches patients safely, to how it scales across specialized contexts.
+This repository holds the companion Jupyter notebooks and exercises for the **Artificial Intelligence in Healthcare** series, a graduate-level set of textbooks that moves from how clinical AI works, to how it reaches patients safely, to how it scales across specialized contexts.
 
 - Companion website: [aiinhealthcarebook.com](https://aiinhealthcarebook.com)
-- **Notebook gallery: [farhad-abtahi.github.io/healthcareaibook](https://farhad-abtahi.github.io/healthcareaibook/)** — browse, open in Colab, nbviewer, or JupyterLite
+- **Notebook gallery: [farhad-abtahi.github.io/healthcareaibook](https://farhad-abtahi.github.io/healthcareaibook/)** — browse, read online, or open in Colab or JupyterLite
 - Volume 1 on Amazon: ISBN 978-91-991639-0-1
 - Course adoption: Karolinska Institutet and the University of Bern (MSc in AI in Medicine)
 
@@ -28,15 +28,16 @@ Each volume can be read on its own, but they are designed to build on one anothe
 ```
 healthcareaibook/
 ├── README.md              <- you are here
-├── requirements.txt       <- shared Python dependencies
-├── volume-1/              <- Foundations: 44 notebooks (Chapters 4 to 11)
-│   └── README.md          <- full Volume 1 notebook index
-└── volume-2/              <- Clinical Translation: 5 notebooks + governance templates
-    └── README.md          <- full Volume 2 notebook index
+├── vol 1 notebooks/       <- Foundations: 44 notebooks (Chapters 4 to 11)
+│   ├── README.md          <- full Volume 1 notebook index
+│   └── requirements.txt   <- Python packages for both volumes
+├── vol 2 notebooks/       <- Clinical Translation: 5 notebooks
+│   └── README.md          <- full Volume 2 notebook index
+└── website/               <- source of the notebook gallery
 ```
 
-- **[Volume 1 notebooks](volume-1/README.md)**: 44 hands-on notebooks covering data preparation, evaluation, medical imaging, time series, clinical NLP and LLMs, fairness, interpretability, and privacy.
-- **[Volume 2 materials](volume-2/README.md)**: 5 notebooks plus editable regulatory checklists, a lifecycle crosswalk, and an implementation playbook.
+- **[Volume 1 notebooks](vol%201%20notebooks/README.md)**: 44 hands-on notebooks covering data preparation, evaluation, medical imaging, time series, clinical NLP and LLMs, fairness, interpretability, and privacy.
+- **[Volume 2 materials](vol%202%20notebooks/README.md)**: 5 notebooks. Editable regulatory checklists, a lifecycle crosswalk, and an implementation playbook will be added when Volume 2 is released.
 
 ---
 
@@ -53,7 +54,7 @@ https://colab.research.google.com/github/farhad-abtahi/healthcareaibook/blob/mai
 For example, the first Volume 1 notebook:
 
 ```
-https://colab.research.google.com/github/farhad-abtahi/healthcareaibook/blob/main/volume-1/notebook_4_1_data_quality_assessment.ipynb
+https://colab.research.google.com/github/farhad-abtahi/healthcareaibook/blob/main/vol%201%20notebooks/chapter_04/notebook_4_1_data_quality_assessment.ipynb
 ```
 
 ### Run locally
@@ -61,7 +62,7 @@ https://colab.research.google.com/github/farhad-abtahi/healthcareaibook/blob/mai
 ```bash
 git clone https://github.com/farhad-abtahi/healthcareaibook.git
 cd healthcareaibook
-pip install -r requirements.txt
+pip install -r "vol 1 notebooks/requirements.txt"
 jupyter notebook
 ```
 
@@ -80,10 +81,10 @@ Seven patient cases recur throughout the series, connecting technical methods to
 | Yuki | Atrial fibrillation | ECG and wearable detection |
 | Jamal | Lung cancer | CT nodule detection |
 | Priya | Melanoma | Dermoscopy classification and fairness |
-| Aisha | Documentation | Clinical NLP and summarization |
-| David | Heart failure | Readmission prediction |
+| Aisha | Rare disease (lupus) | LLM-supported diagnosis and clinical text |
+| David | Cardiovascular risk | 10-year risk prediction and calibration |
 
-> The seven journeys are fictional educational constructs created for teaching. They do not represent real patients or real cases, and the datasets used in the notebooks are public or synthetic.
+> The seven journeys are fictional educational constructs created for teaching. They do not represent real patients or real cases, and the patient data in the notebooks are synthetic.
 
 ---
 
@@ -113,7 +114,7 @@ If you use these materials, please cite the book:
 
 ## License and use
 
-The textbooks are copyrighted. The companion code in this repository is provided for educational use alongside the books. Please see the `LICENSE` file for the terms that apply to the code, and do not redistribute book text or figures without permission.
+The textbooks are copyrighted. The companion code in this repository is provided for educational use alongside the books. Licence terms for the code will be added to this repository. Please do not redistribute book text or figures without permission.
 
 The notebooks reference external libraries and datasets that carry their own licenses. Regulatory and clinical guidance in Volume 2 may change after publication; always verify current requirements against authoritative sources.
 
