@@ -1,21 +1,37 @@
 name: Execute Notebooks
 
+# Weekly: a quick check (about 5 minutes) that new library releases have not broken anything.
+#         12 notebooks that together use the main libraries. Nothing is saved or published.
+# By hand (Actions tab, "Run workflow"): "full" runs all 49; "full and save" also commits the new
+#         results and updates the website. Needed only after notebooks have been changed.
 on:
-  workflow_dispatch:   # run manually from the Actions tab
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [quick, full, full and save]
+        default: quick
   schedule:
-    - cron: "0 6 * * 1"   # weekly (Monday 06:00 UTC): catch breaking library releases early
+    - cron: "0 6 * * 1"   # Monday 06:00 UTC
 
 permissions:
-  contents: write      # needed to push the executed notebooks back
-  actions: write       # needed to trigger the gallery deploy afterwards
+  contents: write      # only used by "full and save"
+  actions: write       # only used by "full and save"
+
+concurrency:
+  group: execute-notebooks   # never two runs at the same time
 
 jobs:
   execute:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 45
 
     env:
       TF_CPP_MIN_LOG_LEVEL: "3"  # suppress TF info/warning noise
+      MODE: ${{ inputs.mode || 'quick' }}
+      # One or two per library: scikit-learn 5.2, scikit-image 6.1, TensorFlow 6.7 and 7.4, PyWavelets 7.2,
+      # XGBoost 7.3, statsmodels 7.5, CRF 8.2, transformers 8.7, imbalanced-learn 9.3, SHAP/LIME 10.2, PyTorch/Opacus 11.1
+      QUICK: "5_2 6_1 6_7 7_2 7_3 7_4 7_5 8_2 8_7 9_3 10_2 11_1"
 
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +41,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        # tensorflow<2.22: the weekly run failed after 2.22 came out (error _tf_api_names); remove this limit when a test run passes
+        # tensorflow<2.22: with 2.22.0 and 2.22.1, notebook 7.4 hangs here until the time limit (2.21 is fine)
         run: |
           pip install \
             pandas matplotlib seaborn scipy \
@@ -39,79 +55,46 @@ jobs:
           pip install opacus sklearn-crfsuite
 
       - name: Execute notebooks
+        # Ch 8 LLM notebooks (8.4-8.8) use simulated responses here: their live cells skip without OPENROUTER_API_KEY.
+        # A cell may take 5 minutes; the slowest whole notebook needs about 3.
         run: |
-          set +e   # don't stop on first failure — log and continue
-
-          # Ch 8 LLM notebooks (8.4-8.8) run without an API key using simulated responses,
-          # so they are executed here; their live-LLM cells skip when OPENROUTER_API_KEY is unset.
-
-          SKIP=""   # all notebooks run offline now
-
-
-          run_nb() {
-            local nb="$1"
-            local base
-            base=$(basename "$nb" .ipynb)
-
-            for pat in $SKIP; do
-              if [[ "$base" == *"$pat"* ]]; then
-                echo "SKIP: $nb"
-                return
-              fi
-            done
-
-            echo "RUN:  $nb"
-            jupyter nbconvert \
-              --to notebook --execute --inplace \
-              --ExecutePreprocessor.timeout=900 \
-              --ExecutePreprocessor.record_timing=False \
-              "$nb" \
-              && echo "OK:   $nb" \
-              || { echo "FAIL: $nb"; FAILED="$FAILED\n  $nb"; }
-          }
-          FAILED=""
-
-          # Vol 1 — execute in chapter order
-          for nb in "vol 1 notebooks"/chapter_04/*.ipynb \
-                    "vol 1 notebooks"/chapter_05/*.ipynb \
-                    "vol 1 notebooks"/chapter_06/*.ipynb \
-                    "vol 1 notebooks"/chapter_07/*.ipynb \
-                    "vol 1 notebooks"/chapter_08/*.ipynb \
-                    "vol 1 notebooks"/chapter_09/*.ipynb \
-                    "vol 1 notebooks"/chapter_10/*.ipynb \
-                    "vol 1 notebooks"/chapter_11/*.ipynb; do
-            run_nb "$nb"
-          done
-
-          # Vol 2
-          for nb in "vol 2 notebooks"/*.ipynb; do
-            run_nb "$nb"
-          done
-
-          if [ -n "$FAILED" ]; then
-            echo -e "::error::Notebooks failed:$FAILED"
-            echo -e "FAILED$FAILED" > failed.txt
+          set +e   # don't stop on the first failure
+          if [ "$MODE" = quick ]; then
+            files=(); for n in $QUICK; do files+=("vol 1 notebooks"/chapter_*/notebook_${n}_*.ipynb); done
+          else
+            files=("vol 1 notebooks"/chapter_*/*.ipynb "vol 2 notebooks"/*.ipynb)
           fi
+          failed=()
+          for nb in "${files[@]}"; do
+            echo "RUN:  $nb"; start=$SECONDS
+            if jupyter nbconvert --to notebook --execute --inplace \
+                 --ExecutePreprocessor.timeout=300 --ExecutePreprocessor.record_timing=False "$nb"
+            then echo "OK:   $nb ($((SECONDS - start)) s)"
+            else echo "FAIL: $nb ($((SECONDS - start)) s)"; failed+=("$nb"); fi
+          done
+          echo "${#files[@]} notebooks run, ${#failed[@]} failed" | tee -a "$GITHUB_STEP_SUMMARY"
+          for nb in "${failed[@]}"; do echo "::error::Failed: $nb"; done
+          [ ${#failed[@]} -eq 0 ]
 
-      - name: Commit outputs
+      - name: Keep the results for a week (download from the run page)
+        if: ${{ !cancelled() && env.MODE == 'full' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: executed-notebooks
+          path: "vol * notebooks/**/*.ipynb"
+          retention-days: 7
+
+      - name: Save the results and update the website
+        # Only if every notebook ran. A push made with GITHUB_TOKEN does not trigger deploy.yml, so start it here.
+        if: ${{ env.MODE == 'full and save' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add "vol 1 notebooks/" "vol 2 notebooks/"
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: save notebook execution outputs"
-            git pull --rebase origin main
-            git push
-          else
-            echo "No changes — notebooks already up to date"
-          fi
-
-      - name: Redeploy gallery with the fresh outputs
-        # A push made with GITHUB_TOKEN does not trigger deploy.yml, so dispatch it explicitly.
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy.yml --ref "${{ github.ref_name }}"
-
-      - name: Fail if any notebook failed
-        run: |
-          if [ -f failed.txt ]; then cat failed.txt; exit 1; fi
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "chore: save notebook execution outputs"
+          git pull --rebase origin main
+          git push
+          gh workflow run deploy.yml --ref "${{ github.ref_name }}"
